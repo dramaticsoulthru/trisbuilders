@@ -1,249 +1,465 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TriS Builders – Quotation &amp; Invoice</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotation – reelin’ diaries</title>
 <style>
-:root{--bg:#f3f1ee;--panel:#fff;--tx:#1d1d1f;--mut:#6b6b70;--bd:#d9d6d1;--ac:#7a1f2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171618;--panel:#232124;--tx:#eee;--mut:#a09da3;--bd:#3a373c;--ac:#c4505e}}
-:root[data-theme="dark"]{--bg:#171618;--panel:#232124;--tx:#eee;--mut:#a09da3;--bd:#3a373c;--ac:#c4505e}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Arial,sans-serif}
-.app{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:20px;padding:20px;max-width:1280px;margin:auto}
-@media(max-width:900px){.app{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:16px}
-h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}h2:first-child{margin-top:0}
-label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
-input,textarea{width:100%;font:inherit;color:var(--tx);background:transparent;border:1px solid var(--bd);border-radius:8px;padding:8px}
-textarea{min-height:150px;resize:vertical;font-size:13px}
-.item{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
-.row{display:flex;gap:8px}.row>div{flex:1}
-button{font:inherit;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--tx);padding:8px 12px;cursor:pointer}
-button.go{background:var(--ac);border-color:var(--ac);color:#fff;width:100%;margin-top:14px;padding:11px;font-weight:600}
-.hint{font-size:12px;color:var(--mut);margin-top:6px}
-.paper{background:#fff;color:#000;padding:48px;box-shadow:0 2px 14px rgba(0,0,0,.18);overflow-x:auto;width:fit-content;max-width:100%;margin:auto}
-#sheet{width:688px;font:13px/1.35 Carlito,Calibri,Arial,sans-serif;color:#000}
-.hd{display:flex;gap:18px;align-items:flex-start}.hd img{width:128px;height:128px;object-fit:cover}
-.hd table{border-collapse:collapse}.hd td{padding:3px 14px 3px 0;vertical-align:top}
-table.b{width:100%;border-collapse:collapse;margin-top:22px}table.b td,table.b th{border:1px solid #000;padding:2px 6px;text-align:left;vertical-align:top;font-weight:400}
-.n{width:34px}.u{width:84px}.p{width:100px}
-#sheet p{margin:0 0 6px}#sheet .sh{margin:12px 0 4px}#sheet ul{margin:0 0 6px;padding-left:34px}
-.tc h3{font-size:13px;font-weight:400;color:#2f5496;margin:14px 0 4px}.tc h3.top{text-transform:uppercase;margin-top:22px}
-.tc ul{margin:0 0 4px;padding-left:34px}
-.ack td{border:0!important;padding:1px 0!important}
-@media print{body{background:#fff}.panel,.app>div:first-child{display:none}.app{display:block;padding:0}.paper{box-shadow:none;padding:0}}
+*{box-sizing:border-box}
+:root{--wine:#6B1426;--ink:#141112;--mute:#6E5F63;--tint:#F7EEF0;--white:#FFFFFF}
+body{margin:0;background:#1F1719;font:10.5pt/1.45 Arial,Helvetica,sans-serif;color:var(--ink)}
 [hidden]{display:none!important}
-.home{max-width:520px;margin:12vh auto;text-align:center;padding:20px}.home h1{font-size:22px;margin:0 0 6px}.home p{color:var(--mut);margin:0 0 22px}
-.home .big{display:block;width:100%;padding:24px;margin:14px 0;font-size:19px;font-weight:600;border-radius:14px;border:1px solid var(--ac);background:var(--ac);color:#fff}.home .big.alt{background:transparent;color:var(--ac)}
-.back{margin-bottom:12px}
-#isheet{width:688px;font:13px/1.35 Carlito,Calibri,Arial,sans-serif;color:#000}#isheet p{margin:0 0 6px}#isheet table{border-collapse:collapse}
-.iv{margin:26px 0 0 10px}.iv td{padding:7px 0;vertical-align:top}.iv td:first-child{font-weight:700;width:160px}
-.ph{font-weight:700;margin:26px 0 2px!important}.pt{width:100%}.pt th{background:#5c1520;color:#fff;text-align:left;padding:1px 8px;font-weight:700}.pt td{padding:1px 8px;font-weight:700}
-.hl{background:#ff0}.sg{width:100%;margin-top:40px}.sg td{padding:5px 0 5px 10px;width:50%;vertical-align:top}
-</style></head><body>
-<div class="home" id="home"><h1>TriS Builders</h1><p>What would you like to create?</p><button class="big" data-go="q">Quotation</button><button class="big alt" data-go="i">Invoice</button></div>
-<div class="app" id="qApp" hidden>
-<div class="panel" id="form">
-<button type="button" class="back" data-go="home">← Back</button>
-<h2>Quotation</h2>
-<div class="row"><div><label>Quotation no.</label><input id="no" value="0155"></div><div><label>Date</label><input id="date" type="date" value="2026-11-13"></div></div>
-<label>Addressed to</label><input id="to" value="Mr Faris Arte">
-<h2>Items</h2><div id="items"></div>
-<button type="button" id="add">+ Add item</button>
-<div class="hint">In the scope box: start a line with <b>#</b> for a numbered heading, <b>-</b> for a bullet.</div>
-<div class="row" style="margin-top:14px"><button class="go" id="pdf" style="margin-top:0">Download PDF</button><button class="go" id="doc" style="margin-top:0;background:transparent;color:var(--ac)">Download Word</button></div>
-<div class="hint" id="msg"></div>
+.start{min-height:100vh;background:var(--wine);display:flex;align-items:center;justify-content:center;padding:24px}
+.start-inner{text-align:center;width:min(640px,100%)}
+.start .brand{color:var(--white);font:italic clamp(30pt,10vw,46pt) Georgia,serif;margin:0 0 12px}
+.start .brand::after{background:var(--white)}
+.start .tag{color:var(--white);opacity:.85;font:italic 13pt Georgia,serif;margin:0 0 28px}
+.choice{display:flex;align-items:stretch;background:var(--white);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.choice button{flex:1;background:none;border:0;padding:28px 12px;font:400 clamp(13pt,4.5vw,18pt) Georgia,serif;letter-spacing:.14em;color:var(--ink);cursor:pointer}
+.choice button:hover,.choice button:focus-visible{background:var(--wine);color:var(--white);outline:none}
+.sep{width:1px;background:var(--wine)}
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);border-bottom:3px solid var(--wine);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{background:var(--white);color:var(--ink);border:1px solid var(--white);border-radius:4px;padding:8px 12px;font:600 13px Arial,sans-serif;cursor:pointer}
+.bar button.primary{background:var(--wine);border-color:var(--wine);color:var(--white)}
+.bar button.ghost{background:transparent;color:var(--white);border-color:rgba(255,255,255,.5)}
+.bar .st{margin-left:auto;font-size:12px;color:#e8dde0}
+.sheet{background:var(--white);width:100%;max-width:210mm;min-height:297mm;margin:20px auto;padding:16mm 18mm;box-shadow:0 2px 14px rgba(0,0,0,.35)}
+h1{font:400 clamp(14pt,4vw,20pt) Georgia,serif;letter-spacing:.06em;text-align:center;margin:0}
+.brand{font:italic clamp(20pt,6vw,26pt) Georgia,serif;text-align:center;color:var(--wine);margin:4px 0 16px}
+.brand::after{content:"";display:block;width:70px;height:2px;background:var(--wine);margin:6px auto 0}
+h2{font:600 10.5pt Arial,sans-serif;color:var(--wine);margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--wine);break-after:avoid}
+p{margin:6px 0}
+ol{margin:6px 0;padding-left:20px}
+table{width:100%;border-collapse:collapse}
+.kv td{padding:4px 0;vertical-align:top}
+.kv td:first-child{width:34%;color:var(--wine)}
+.kv td+td{border-bottom:1px dotted #9C8C91}
+.meta{margin:4px 0 0}
+.meta td{padding:4px 0;vertical-align:top}
+.meta td:nth-child(1){width:26%;color:var(--wine);white-space:nowrap}
+.meta td:nth-child(2){width:22%;border-bottom:1px dotted #9C8C91}
+.meta td:nth-child(3){width:3%}
+.meta td:nth-child(4){width:19%;color:var(--wine);white-space:nowrap}
+.meta td:nth-child(5){width:30%;border-bottom:1px dotted #9C8C91}
+input,textarea{font:inherit;color:inherit;border:0;background:transparent;width:100%;padding:1px 3px;outline:none;display:block}
+input[type=checkbox]{width:auto;display:inline;margin-right:6px;accent-color:var(--wine)}
+input:focus,textarea:focus{background:var(--tint)}
+textarea{resize:none;overflow:hidden}
+.dt-out{display:none}
+@media print{.dt-out{display:block;padding:1px 3px;white-space:nowrap}}
+.items th{text-align:left;font-size:9pt;color:var(--wine);border-top:1px solid var(--wine);border-bottom:1px solid var(--wine);padding:5px 4px}
+.items td{padding:5px 4px;border-bottom:1px solid #E3D9DC;vertical-align:top}
+.items .a,.items .num{text-align:right}
+.items tfoot td{padding:5px 4px}
+.items tfoot .tot td{font-weight:bold;color:var(--wine)}
+.items .xc{width:10mm}
+.x{background:none;border:0;color:var(--wine);font-size:14px;cursor:pointer}
+.tc{font-size:8.6pt;line-height:1.4}
+.tc h3{font-size:8.8pt;color:var(--wine);margin:10px 0 2px}
+.tc ul{margin:0;padding-left:16px}
+.tc li{margin:1px 0}
+.tc p{margin:4px 0}
+.ack{border:1px solid var(--wine);padding:10px 12px;margin-top:16px}
+.sig td{height:13mm;vertical-align:bottom}
+.end{text-align:center;font-style:italic;color:var(--wine);margin-top:18px}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}.noprint{display:none!important}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}input:focus,textarea:focus{background:none}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media screen and (max-width:820px){
+  .sheet{margin:12px auto;min-height:0;padding:clamp(18px,4vw,16mm) clamp(16px,4vw,18mm)}
+  .bar{padding:8px 10px;gap:6px}
+  .bar .st{margin-left:0;width:100%;order:9}
+  .bar button{padding:7px 10px;font-size:12px}
+}
+@media screen and (max-width:640px){
+  body{font-size:10pt}
+  .start{min-height:100vh;min-height:100dvh}
+  .choice button{padding:22px 8px}
+  .bar button{flex:1 1 auto;min-height:40px}
+  input,textarea{font-size:16px;padding:6px 4px}
+  .kv td{padding:6px 0}
+  .kv td:first-child{width:38%}
+  .meta,.meta tbody,.meta tr{display:block;width:100%}
+  .meta tr{margin-bottom:6px}
+  .meta td{display:block;padding:6px 0}
+  .meta td:nth-child(1),.meta td:nth-child(2),.meta td:nth-child(4),.meta td:nth-child(5){width:100%}
+  .meta td:nth-child(3){display:none}
+  .meta td:nth-child(1),.meta td:nth-child(4){white-space:normal;padding-top:10px}
+  .meta td:nth-child(2),.meta td:nth-child(5){border-bottom:1px dotted #9C8C91}
+  .items thead{display:none}
+  .items,.items tbody,.items tfoot{display:block;width:100%}
+  .items tr{display:block;border:1px solid #E3D9DC;padding:8px 10px;margin-bottom:10px}
+  .items tbody td{display:block;width:100%;border:0;padding:4px 0}
+  .items td[data-label]::before{content:attr(data-label);display:block;font-size:9pt;color:var(--wine)}
+  .items input.a{text-align:left}
+  .items tbody td.noprint{text-align:right}
+  .items tfoot tr{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 0;margin:0}
+  .items tfoot td{display:block;width:auto;border:0;padding:4px 0}
+  .items tfoot td.noprint{display:none}
+  .items tfoot td.num{text-align:right}
+  .tc{font-size:10pt}
+  .tc h3{font-size:10.5pt}
+  h2{font-size:11pt}
+  .ack{padding:12px}
+  .sig td{height:12mm}
+  .end{font-size:11pt}
+  .x{font-size:20px;padding:4px 8px}
+}
+</style>
+</head>
+<body>
+
+<section class="start" id="start">
+  <div class="start-inner">
+    <div class="brand">reelin’ diaries</div>
+    <p class="tag">What would you like to create?</p>
+    <div class="choice">
+      <button onclick="openDoc('invoice')">INVOICE</button>
+    </div>
+  </div>
+</section>
+
+<div class="bar noprint" id="bar" hidden>
+  <button class="ghost" onclick="goStart()">← Back</button>
+  <button class="primary" onclick="window.print()" title="In the print window, choose Save as PDF and untick Headers and footers">Save as PDF</button>
+  <button onclick="exportWord()">Save as Word (.doc)</button>
+  <button class="ghost" onclick="newDoc()">New blank form</button>
+  <span class="st" id="st"></span>
 </div>
-<div><div class="paper"><div id="sheet"></div></div></div>
+
+<div class="sheet" id="sheet" hidden>
+
+<h1 id="docTitle">INVOICE &amp; BOOKING AGREEMENT</h1>
+<div class="brand">reelin’ diaries</div>
+
+<table class="meta">
+<tr><td>Invoice number:</td><td><input data-k="inv"></td><td></td><td>Issued by:</td><td>reelin’ diaries</td></tr>
+<tr><td>Invoice date:</td><td class="dtc"><span class="dt-out" data-for="invDate"></span><input type="date" class="dt noprint" data-k="invDate"></td><td></td><td>Email:</td><td><input data-k="bizEmail"></td></tr>
+<tr><td id="validLabel">Invoice valid until:</td><td class="dtc"><span class="dt-out" data-for="invValid"></span><input type="date" class="dt noprint" data-k="invValid"></td><td></td><td>Contact number:</td><td><input data-k="bizPhone"></td></tr>
+</table>
+
+<h2>Client</h2>
+<table class="kv">
+<tr><td>Client name:</td><td><input data-k="cName"></td></tr>
+<tr><td>Contact number:</td><td><input data-k="cPhone"></td></tr>
+<tr><td>Email address:</td><td><input data-k="cEmail"></td></tr>
+<tr><td>Billing address:</td><td><textarea data-k="cAddr" rows="2"></textarea></td></tr>
+</table>
+
+<h2>Event</h2>
+<table class="kv">
+<tr><td>Event / Occasion:</td><td><input data-k="event"></td></tr>
+<tr><td>Event date(s):</td><td class="dtc"><span class="dt-out" data-for="eventDate" data-wd="1"></span><input type="date" class="dt noprint" data-k="eventDate"></td></tr>
+<tr><td>Event venue(s):</td><td><textarea data-k="venue" rows="2"></textarea></td></tr>
+<tr><td>Event timing:</td><td><input data-k="timing"></td></tr>
+</table>
+
+<h2>Package and payment</h2>
+<table class="items">
+<thead>
+<tr><th>Item</th><th style="width:38mm">Price (MYR)</th><th class="num" style="width:32mm">Amount (MYR)</th><th class="noprint xc"></th></tr>
+</thead>
+<tbody id="lines"></tbody>
+<tfoot>
+<tr class="tot"><td colspan="2">TOTAL</td><td class="num" id="total"></td><td class="noprint"></td></tr>
+<tr><td colspan="2">50% booking deposit</td><td class="num" id="dep"></td><td class="noprint"></td></tr>
+<tr><td colspan="2">Remaining balance (due 7 days before your first event)</td><td class="num" id="bal"></td><td class="noprint"></td></tr>
+</tfoot>
+</table>
+<p class="noprint"><button onclick="addLine();changed()">+ Add line item</button></p>
+
+<h2>Payment details</h2>
+<p>Kindly make your payment to the following account:</p>
+<table class="kv">
+<tr><td>Account holder:</td><td><input data-k="holder"></td></tr>
+<tr><td>Bank name:</td><td><input data-k="bank"></td></tr>
+<tr><td>Account number:</td><td><input data-k="accNo"></td></tr>
+<tr><td>Payment method:</td><td><input data-k="payMethod"></td></tr>
+<tr><td>Payment reference:</td><td><span id="ref"></span></td></tr>
+</table>
+<p>Please share your payment receipt with us via WhatsApp or email once payment has been made.</p>
+
+<div data-only="quotation">
+<h2>To make it official</h2>
+<ol>
+<li>Review the invoice, booking details and accompanying terms &amp; conditions.</li>
+<li>Complete and sign the client acknowledgement section at the end of this document and return a signed copy to us.</li>
+<li>Make the required booking payment and share your payment receipt with us.</li>
+</ol>
+<p>Your booking will be officially confirmed once we’ve received your signed agreement and the required payment, subject to availability.</p>
 </div>
-<div class="app" id="iApp" hidden>
-<div class="panel">
-<button type="button" class="back" data-go="home">← Back</button>
-<h2>Invoice</h2>
-<div class="row"><div><label>Invoice no.</label><input id="ino" value="0145"></div><div><label>Date</label><input id="idate" type="date" value="2026-10-14"></div></div>
-<label>Addressed to</label><input id="ito" value="Mr. Tamil">
-<label>Address</label><textarea id="iaddr" style="min-height:70px">No , 10 Jalan BSC 6A/ Presint 6 Bandar Seri
-Coalfields 47000 selangor</textarea>
-<h2>Payment details</h2><div id="ipay"></div>
-<button type="button" id="iadd">+ Add payment</button>
-<h2>Summary</h2>
-<label>Amount in words (automatic – type to override)</label><input id="iwords" placeholder="Filled automatically from the total">
-<label>Description</label><textarea id="idesc" style="min-height:60px">Payment received for renovation works carried out by Tris Builders.</textarea>
-<div class="row"><div><label>Prepared by</label><input id="iby" value="Sivayukkash Sivakumaran"></div><div><label>Title</label><input id="irole" value="Project Manager, Tris Builders"></div></div>
-<div class="row" style="margin-top:14px"><button class="go" id="ipdf" style="margin-top:0">Download PDF</button><button class="go" id="idoc" style="margin-top:0;background:transparent;color:var(--ac)">Download Word</button></div>
-<div class="hint" id="imsg"></div>
+<div data-only="invoice">
+<h2>How to pay</h2>
+<ol>
+<li>Review the invoice and the accompanying terms &amp; conditions.</li>
+<li>Make the required payment and share your payment receipt with us.</li>
+</ol>
+<p>Your booking is confirmed once we’ve received the payment, subject to availability.</p>
 </div>
-<div><div class="paper"><div id="isheet"></div></div></div>
+
+<h2>Terms and conditions</h2>
+<div class="tc">
+
+<h3>Bookings &amp; payments</h3>
+<ul>
+<li>A 50% booking deposit is required to secure your date.</li>
+<li>Your booking is officially confirmed once we’ve received your deposit and written acceptance of your quotation and booking terms.</li>
+<li>The remaining balance is due seven calendar days before your event. Should payment not be received by the stipulated deadline, Reelin’ Diaries reserves the right to cancel the booking and retain the booking deposit in accordance with our cancellation policy.</li>
+<li>For bookings made within seven days of the event, full payment is required upon confirmation.</li>
+<li>All payments must be made to the account and in the currency stated in your quotation.</li>
+</ul>
+
+<h3>Travel &amp; coverage locations</h3>
+<ul>
+<li>Malaysia: We’re based in the Klang Valley and are happy to travel beyond for your special occasion! Bookings outside the Klang Valley are subject to additional travel fee and, where necessary, accommodation fees.</li>
+<li>Singapore: Islandwide travel is included in all standard packages. Additional charges may apply for offshore locations, special-access venues or late-night transportation.</li>
+<li>Any applicable parking, tolls, venue admission, accommodation or other travel-related expenses will be communicated upfront before your booking is confirmed.</li>
+<li>Please let us know in advance if your event involves multiple venues, location transfers or any venue-specific filming restrictions.</li>
+<li>Cross-border and destination bookings are subject to availability and applicable travel and operating requirements.</li>
+</ul>
+
+<h3>Coverage hours</h3>
+<ul>
+<li>Coverage begins and ends at the times agreed upon in your booking confirmation.</li>
+<li>Booked coverage hours are consecutive unless agreed otherwise.</li>
+<li>Event delays do not automatically extend your coverage.</li>
+<li>If you’d like us to stay longer, additional hours are subject to availability and our agreed overtime rate.</li>
+<li>Travel between venues during your booked coverage period is included within your allocated hours unless otherwise agreed.</li>
+</ul>
+
+<h3>Cancellations &amp; rescheduling</h3>
+<ul>
+<li>Cancellations made 30 calendar days or more before your event: Your booking deposit will be refunded in full.</li>
+<li>Cancellations made less than 30 calendar days before your event: Your booking deposit will be non-refundable.</li>
+<li>All cancellation and rescheduling requests must be communicated in writing via WhatsApp or email.</li>
+<li>Rescheduling requests are subject to our availability. Where possible, your booking deposit may be transferred to one alternative date within six months of your original event date, subject to mutual agreement.</li>
+<li>If we are unavailable on your proposed new date, the cancellation policy above will apply.</li>
+<li>Changes to your event date, location, coverage duration or requirements may be subject to revised pricing and additional charges.</li>
+</ul>
+
+<h3>Content delivery</h3>
+<ul>
+<li>Your content will be delivered digitally within the timeframe stated in your confirmed package.</li>
+<li>Raw content includes all usable photos and videos captured during your coverage. Accidental, duplicate or technically unusable footage may be excluded.</li>
+<li>Your private download link will remain available for 30 calendar days. Please download and safely back up your memories within this period.</li>
+<li>Should unforeseen technical issues or circumstances affect your delivery timeline, we’ll keep you informed.</li>
+</ul>
+
+<h3>Edits &amp; revisions</h3>
+<ul>
+<li>Each edited reel includes one round of minor revisions unless otherwise stated. Please share your consolidated feedback within seven calendar days of receiving your edits. If no feedback or edit request is received within this period, the delivered content will be deemed as final. No further complimentary revisions will be accommodated.</li>
+<li>Additional revisions, major re-edits or changes to previously agreed creative directions may incur additional charges.</li>
+<li>Music selection is subject to licensing, availability and platform restrictions.</li>
+</ul>
+
+<h3>On the day</h3>
+<ul>
+<li>Please share your event itinerary, venue details and must-capture moments before the event.</li>
+<li>Kindly inform your photographers, videographers and other relevant vendors of our presence to ensure smooth collaboration.</li>
+<li>Clients are responsible for obtaining necessary filming permissions and informing us of any venue, cultural or religious restrictions beforehand.</li>
+<li>Reelin’ Diaries cannot be held responsible for compromised content quality or missed moments due to circumstances beyond our reasonable control, including poor lighting, adverse weather, venue restrictions, obstructed views or event delays.</li>
+<li>While we’ll do our best to fulfil your content wishlist, specific shots or moments cannot be guaranteed.</li>
+<li>Kindly inform your guests that we do not take photos or videos using their personal phones or cameras, as our priority is your agreed content coverage.</li>
+</ul>
+
+<h3>Our scope of service</h3>
+<p>Reelin’ Diaries specialises in candid, mobile-first and social-media-ready content creation, with all content primarily captured using iPhone. Our services complement traditional photography and videography. Full-length cinematic films, continuous ceremony recordings, professional audio recording and livestreaming are not included unless specifically agreed upon.</p>
+
+<h3>Content usage &amp; privacy</h3>
+<ul>
+<li>You’re welcome to download, save and share your delivered content for personal, non-commercial use.</li>
+<li>Reelin’ Diaries retains copyright in the original content unless otherwise agreed in writing.</li>
+<li>Commercial usage, paid advertising and third-party licensing must be agreed upon separately.</li>
+<li>As a growing creative business, we rely on showcasing our work to build our portfolio and reach future clients. With your consent, Reelin’ Diaries may use selected photos, video clips and edited reels across our social media platforms, website, portfolio and materials.</li>
+<li>Rest assured, we will be selective and respectful about what we share. We will not publish your entire collection or intentionally showcase sensitive, intimate or private moments.</li>
+<li>If there are specific moments or individuals you would prefer us not to feature, please let us know beforehand.</li>
+<li>If you prefer complete privacy, with no content from your event used across any of our platforms or promotional materials, a full privacy buyout option is available at an additional fee. Full privacy requests must be communicated before booking confirmation, and the applicable fee will be reflected in your quotation.</li>
+<li>Please inform us beforehand if there are any guests, children, sensitive moments or areas you would prefer us not to capture.</li>
+<li>Clients are responsible for informing attendees of filming arrangements where appropriate and obtaining necessary permissions.</li>
+<li>We’ll take reasonable steps to respect your privacy preferences and handle your content securely.</li>
+</ul>
+
+<h3>Unforeseen circumstances</h3>
+<ul>
+<li>Should illness, emergencies or unforeseen circumstances prevent your assigned creator from attending, we’ll make reasonable efforts to arrange a suitable replacement, subject to your agreement.</li>
+<li>If a suitable replacement cannot be provided, payments relating to undelivered services will be refunded.</li>
+<li>If your event cannot proceed due to circumstances beyond either party’s reasonable control, we’ll work together to discuss appropriate rescheduling, refund or alternative arrangements.</li>
+</ul>
+
+<h3>Safety &amp; respect</h3>
+<p>reelin’ diaries reserves the right to suspend or discontinue coverage in its absolute discretion (with prior notice) or in circumstances involving harassment, abuse, unsafe conditions or unlawful activities.</p>
+
 </div>
+
+<div class="ack" data-only="quotation">
+<h2 style="margin-top:0">Client acknowledgement and acceptance</h2>
+<p>By signing below, I confirm that I have reviewed, understood and accepted the booking details, selected package, agreed deliverables, fees, payment arrangements and all accompanying reelin’ diaries terms &amp; conditions outlined in this document.</p>
+<p>I acknowledge that my booking will only be officially confirmed upon receipt of this signed agreement and the required 50% booking payment.</p>
+<p><label><input type="checkbox" data-k="ack"> I have read, understood and agreed to the above.</label></p>
+<table class="kv sig">
+<tr><td>Full name:</td><td><input data-k="sigName"></td></tr>
+<tr><td>Signature:</td><td></td></tr>
+<tr><td>Date:</td><td class="dtc"><span class="dt-out" data-for="sigDate"></span><input type="date" class="dt noprint" data-k="sigDate"></td></tr>
+</table>
+</div>
+
+<p class="end">Thank you for choosing Reelin’ Diaries and trusting us with your memories. We’re so looking forward to being part of your special day! ♡</p>
+
+</div>
+
 <script>
-const LOGO="data:image/jpeg;base64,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";
-const CO=[["REGISTRATION NO.","202603055947 (TR0338190-K)"],["ADDRESS","Bandar Nusaputra, Puchong"],["CONTACT NO","014-3371331"],["EMAIL","builder.tris@gmail.com"],["INSTAGRAM","@trisbuilders"]];
-const TC=[["Payment Terms",["50% deposit payment is required upon acceptance of quotation to confirm the project and allow commencement of work.","40% progress payment shall be made upon completion of agreed work stages.","Remaining 10% balance payment shall be settled upon completion, inspection, and handover of the completed works."]],
-["Quotation & Variation Works",["This quotation is based on the scope of work stated herein and is valid for 14 days from the quotation date.","Any additional works, changes, or requests by the client that are not included in the quotation will be treated as variation works and charged separately upon approval."]],
-["Site Conditions & Existing Structure",["All works are based on visible site conditions during inspection.","Any hidden defects, structural issues, damaged existing materials, or unforeseen conditions discovered during renovation will be brought to the client’s attention and may require additional charges."]],
-["Materials & Specifications",["Materials supplied will follow the specifications stated in the quotation.","Any changes to selected materials, brands, colors, or specifications requested by the client may result in price adjustments."]],
-["Project Timeline",["The estimated completion period is subject to site conditions, material availability, weather conditions, authority requirements, and timely decisions or approvals from the client.","Delays caused by factors beyond the contractor’s control shall not be considered as contractor delays."]],
-["Workmanship & Warranty",["All works will be carried out with proper workmanship and according to standard construction practices."]],
-["Client Responsibilities",["Client shall provide necessary access to the site and ensure timely approvals for work progress, material selection, and changes.","Any delays caused by client decisions or restricted site access may affect the project completion date."]],
-["Cancellation Policy",["Deposit payment is non-refundable once work has commenced or materials have been purchased.","Cancellation of project after commencement may result in charges for completed works, purchased materials, and related expenses."]]];
-const BANK=[["Payment is to be made to:","TRIS BUILDERS"],["Bank Name:","MAYBANK"],["Account No:","562777290"]];
-let items=[{title:"INTERNAL CORRIDOR REPAINTING WORKS",scope:`# Preliminaries & Access Equipment
-- To provide necessary labour, supervision, materials, tools, access equipment, insurance, housekeeping and cleaning.
-- To supply, transport, erect, shift and dismantle temporary access equipment using competent personnel.
-# Surface Preparation & Crack Repair
-- Dry clean existing corridor walls to remove dust, dirt, cobwebs and loose contaminants.
-- V-cut and clean existing cracks, apply Pentens Flex 609 sealant, patch with Mapei 218 repair material and apply suitable waterproofing treatment to cracks and hairline cracks.
-# Upper Wall – Nippon Emulsion Paint
-- Apply 1 coat Nippon primer and 2 coats Nippon emulsion paint using roller application.
-# Lower Wall – Nippon Epoxy Paint (Up to 4 Feet Height)
-- Apply 1 coat Nippon primer and 2 coats Nippon epoxy paint using roller application.`,unit:"15 floors",price:54000}];
-const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pv=v=>{const s=String(v??"").replace(/RM|,|\s/gi,"");return s!==""&&!isNaN(s)?+s:NaN};
-const rm=n=>{const v=pv(n);if(isNaN(v))return String(n??"");return"RM "+v.toLocaleString("en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
-function scope(t){let o="",n=0,ul=false;const cl=()=>{if(ul){o+="</ul>";ul=false}};
-for(let l of t.split("\n")){l=l.trim();if(!l)continue;
-if(l[0]=="#"){cl();o+=`<p class="sh">${++n}. ${esc(l.slice(1).trim())}</p>`}
-else if(l[0]=="-"){if(!ul){o+="<ul>";ul=true}o+=`<li>${esc(l.slice(1).trim())}</li>`}
-else{cl();o+=`<p>${esc(l)}</p>`}}cl();return o}
-function fdate(v){const[y,m,d]=v.split("-");return v?`${d}.${m}.${y}`:""}
-function preview(){const tot=items.some(i=>!isNaN(pv(i.price)))?items.reduce((s,i)=>s+(pv(i.price)||0),0):"";
-$("sheet").innerHTML=`<div class="hd"><img src="${LOGO}" alt=""><table><tr><td colspan="2">TRIS BUILDERS</td></tr>${CO.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>
-<table class="b"><tr><td style="width:110px">QUOTATION NO</td><td>${esc($("no").value)}</td></tr><tr><td>DATE</td><td>${fdate($("date").value)}</td></tr><tr><td>ADDRESSED TO</td><td>${esc($("to").value.toUpperCase())}</td></tr></table>
-<table class="b" style="margin-top:26px"><tr><th class="n">NO.</th><th>DESCRIPTION OF WORK</th><th class="u">UNIT</th><th class="p">PRICE</th></tr>
-${items.map((i,k)=>`<tr><td>${k+1}</td><td><p class="keep"><b>${esc(i.title)}</b></p>${scope(i.scope)}</td><td>${esc(i.unit)}</td><td>${esc(rm(i.price))}</td></tr>`).join("")}
-<tr><td></td><td>TOTAL</td><td></td><td>${esc(rm(tot))}</td></tr></table>
-<p style="margin-top:22px">Please review the quotation and contact us if you need any clarification or further discussion.</p>
-<div class="tc"><h3 class="top">Terms &amp; Conditions</h3>${TC.map((t,k)=>`<h3>${k+1}. ${esc(t[0])}</h3><ul>${t[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</div>
-<table class="b ack" style="margin-top:18px"><tr><td colspan="2">By accepting this quotation, the client acknowledges and agrees to the above terms and conditions.</td></tr>
-<tr><td style="width:200px">Payment Method</td><td>☐ Cash &nbsp; ☐ Cheque &nbsp; ☐ Bank Transfer</td></tr>${BANK.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`}
-function build(){$("items").innerHTML=items.map((i,k)=>`<div class="item" data-k="${k}"><label>Work title</label><input data-f="title" value="${esc(i.title)}"><label>Scope of works</label><textarea data-f="scope">${esc(i.scope)}</textarea><div class="row"><div><label>Unit</label><input data-f="unit" value="${esc(i.unit)}"></div><div><label>Price (RM)</label><input data-f="price" placeholder="e.g. 54000 or TBC" value="${esc(i.price)}"></div></div>${items.length>1?'<button type="button" data-del style="margin-top:8px">Remove item</button>':""}</div>`).join("");preview()}
-$("items").addEventListener("input",e=>{const k=e.target.closest(".item").dataset.k;items[k][e.target.dataset.f]=e.target.value;preview()});
-$("items").addEventListener("click",e=>{if(e.target.dataset.del!==undefined){items.splice(e.target.closest(".item").dataset.k,1);build()}});
-$("add").onclick=()=>{items.push({title:"",scope:"",unit:"",price:""});build()};
-["no","date","to"].forEach(id=>$(id).addEventListener("input",preview));
-async function makePdf(src){
-const host=document.createElement("div");host.style.cssText="position:absolute;left:0;top:0;width:688px;background:#fff;z-index:-1";
-const el=(src||$("sheet")).cloneNode(true);host.appendChild(el);document.body.appendChild(host);
-const S=2;let cv;try{cv=await html2canvas(el,{scale:S,backgroundColor:"#fff",useCORS:true,windowWidth:1280})}catch(e){host.remove();throw e}
-const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
-const MW=182,MH=273,K=el.offsetWidth/MW,PH=MH*K,H=cv.height/S,T=el.getBoundingClientRect().top;
-const rel=n=>n.getBoundingClientRect().bottom-T;
-const tabs=[...el.querySelectorAll("table.b:not(.ack)")].map(t=>[t.getBoundingClientRect().top-T,rel(t)]);
-const inTab=y=>tabs.some(t=>y>t[0]+2&&y<t[1]-2);
-const cands=[...el.querySelectorAll(".hd,li,p,tr")].filter(n=>!n.matches(".sh,.keep")&&!n.closest(".ack")).map(rel).sort((a,b)=>a-b);
-const cuts=[0];
-while(H-cuts[cuts.length-1]>PH){const s=cuts[cuts.length-1],lim=s+PH;let c=lim;for(const y of cands)if(y>s+60&&y<=lim)c=y;cuts.push(c)}
-cuts.push(H);
-for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],h=b-a,sy=Math.round(a*S);
-const sl=document.createElement("canvas");sl.width=cv.width;sl.height=Math.round(h*S);
-const x=sl.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,sl.width,sl.height);
-x.drawImage(cv,0,sy,cv.width,Math.min(sl.height,cv.height-sy),0,0,cv.width,Math.min(sl.height,cv.height-sy));
-if(i)pdf.addPage();
-pdf.addImage(sl.toDataURL("image/jpeg",.95),"JPEG",14,12,MW,h/K);
-pdf.setLineWidth(.26);pdf.setDrawColor(0);
-if(i&&inTab(a))pdf.line(14,12,196,12);
-if(i<cuts.length-2&&inTab(b))pdf.line(14,12+h/K,196,12+h/K)}
-host.remove();return pdf.output("blob")}
-function buildDoc(){
-const{Document,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,BorderStyle,AlignmentType,LevelFormat,ImageRun,VerticalAlign}=window.docx;
-const nb={style:BorderStyle.NONE,size:0,color:"FFFFFF"},NO={top:nb,bottom:nb,left:nb,right:nb};
-const ln={style:BorderStyle.SINGLE,size:4,color:"000000"},BO={top:ln,bottom:ln,left:ln,right:ln};
-const BLUE="2F5496",tr=(t,o={})=>new TextRun({text:t,...o});
-const para=(t,o={},r={})=>new Paragraph({children:[tr(t,r)],spacing:{after:80},...o});
-const cell=(ch,w,o={})=>new TableCell({width:{size:w,type:WidthType.DXA},borders:BO,margins:{top:40,bottom:40,left:100,right:100},children:Array.isArray(ch)?ch:[para(ch,{spacing:{after:0}})],...o});
-const ncell=(ch,w,o={})=>cell(ch,w,{borders:NO,...o});
-const bul=t=>new Paragraph({children:[tr(t)],numbering:{reference:"bul",level:0},spacing:{after:60}});
-const u8=Uint8Array.from(atob(LOGO.split(",")[1]),c=>c.charCodeAt(0));
-const tbl=(w,rows)=>new Table({width:{size:w.reduce((a,b)=>a+b,0),type:WidthType.DXA},columnWidths:w,rows});
-const tot=items.some(i=>!isNaN(pv(i.price)))?items.reduce((s,i)=>s+(pv(i.price)||0),0):"";
-const head=tbl([2000,2600,5038],[
-new TableRow({children:[ncell([new Paragraph({children:[new ImageRun({data:u8,type:"jpg",transformation:{width:100,height:100}})]})],2000,{rowSpan:6}),ncell("TRIS BUILDERS",7638,{columnSpan:2})]}),
-...CO.map(r=>new TableRow({children:[ncell(r[0],2600),ncell(r[1],5038)]}))]);
-const info=tbl([2000,7638],[["QUOTATION NO",$("no").value],["DATE",fdate($("date").value)],["ADDRESSED TO",$("to").value.toUpperCase()]].map(r=>new TableRow({children:[cell(r[0],2000),cell(r[1],7638)]})));
-function scopeP(t){const o=[];let n=0;for(let l of t.split("\n")){l=l.trim();if(!l)continue;
-if(l[0]=="#")o.push(para(`${++n}. ${l.slice(1).trim()}`,{spacing:{before:160,after:60},keepNext:true}));
-else if(l[0]=="-")o.push(bul(l.slice(1).trim()));else o.push(para(l))}return o}
-const W=[560,5878,1500,1700];
-const itemsT=tbl(W,[new TableRow({children:["NO.","DESCRIPTION OF WORK","UNIT","PRICE"].map((h,k)=>cell(h,W[k]))}),
-...items.map((i,k)=>new TableRow({children:[cell(String(k+1),W[0]),cell([para(i.title,{spacing:{after:60}},{bold:true}),...scopeP(i.scope)],W[1]),cell(i.unit,W[2]),cell(rm(i.price),W[3])]})),
-new TableRow({cantSplit:true,children:[cell("",W[0]),cell("TOTAL",W[1]),cell("",W[2]),cell(rm(tot),W[3])]})]);
-const tc=[para("TERMS & CONDITIONS",{spacing:{before:320,after:100},keepNext:true},{color:BLUE})];
-TC.forEach((t,k)=>{tc.push(para(`${k+1}. ${t[0]}`,{spacing:{before:200,after:60},keepNext:true},{color:BLUE}));t[1].forEach(x=>tc.push(bul(x)))});
-const ack=tbl([3200,6438],[new TableRow({cantSplit:true,children:[ncell("By accepting this quotation, the client acknowledges and agrees to the above terms and conditions.",9638,{columnSpan:2})]}),
-new TableRow({cantSplit:true,children:[ncell("Payment Method",3200),ncell("☐ Cash     ☐ Cheque     ☐ Bank Transfer",6438)]}),
-...BANK.map(r=>new TableRow({cantSplit:true,children:[ncell(r[0],3200),ncell(r[1],6438)]}))]);
-return new Document({styles:{default:{document:{run:{font:"Calibri",size:22}}}},
-numbering:{config:[{reference:"bul",levels:[{level:0,format:LevelFormat.BULLET,text:"•",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]}]},
-sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134}}},
-children:[head,para("",{spacing:{after:120}}),info,para("",{spacing:{after:200}}),itemsT,para("Please review the quotation and contact us if you need any clarification or further discussion.",{spacing:{before:300,after:80}}),...tc,para("",{spacing:{after:200}}),ack]}]})}
-function makeDocx(){return window.docx.Packer.toBlob(buildDoc())}
+const KEY=m=>'reelin-'+m+'-v1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TITLES={quotation:'INVOICE & BOOKING AGREEMENT',invoice:'INVOICE'};
+const DEFAULTS={
+  inv:'RD122601', invDate:'2026-12-31', invValid:'2027-01-15',
+  bizEmail:'reelindiaries@gmail.com', bizPhone:'+60189870420',
+  event:'Hindu temple wedding', eventDate:'2027-04-23',
+  venue:'Sree Puvaneswari Amman Devasthanam, 763, Persiaran Selangor, Seksyen 16, 40200 Shah Alam, Selangor.',
+  timing:'8.00 AM',
+  lines:[
+    {d:'RM150 promo\n- Up to 4 hours event coverage\n- 1 x dedicated content creator\n- 1 x beautifully edited reel\n- All usable raw photos & videos',p:'150.00',a:'150.00'},
+    {d:'Add-ons',p:'N/A',a:'0.00'},
+    {d:'Travel fees',p:'N/A',a:'0.00'}
+  ]
+};
+const num=v=>parseFloat(String(v).replace(/[^0-9.-]/g,''))||0;
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+let mode='quotation', timer;
 
-async function deliver(b,n,m){m=m||$("msg");
-const f=new File([b],n,{type:b.type||"application/pdf"});
-if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){
-try{await navigator.share({files:[f],title:n});m.textContent="Done.";return}
-catch(e){if(e.name=="AbortError"){m.textContent="";return}
-m.innerHTML='<button type="button" id="sv" style="margin-top:6px">Tap to save PDF</button>';
-$("sv").onclick=async()=>{try{await navigator.share({files:[f],title:n})}catch(e){if(e.name!="AbortError")saveBlob(b,n)}};return}}
-saveBlob(b,n);m.textContent="Done."}
-function saveBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-async function run(kind,inv){const p=inv?"i":"",m=$(p+"msg"),B=[$(p+"pdf"),$(p+"doc")];m.textContent="";
-let dl=null;try{dl=await claude.use("downloads")}catch(e){}
-B.forEach(b=>b.disabled=true);m.textContent="Generating…";
-try{const blob=kind=="docx"?await(inv?makeInvDocx():makeDocx()):await makePdf(inv?$("isheet"):$("sheet"));
-const nm=((inv?"Invoice-":"Quotation-")+$(p+"no").value+"-"+$(p+"to").value).replace(/[^\w-]+/g,"_")+(kind=="docx"?".docx":".pdf");
-if(dl){await dl.save({filename:nm,data:blob});m.textContent="Done."}else await deliver(blob,nm,m)}
-catch(e){m.textContent=e&&e.code=="declined"?"Save cancelled.":"Could not create the file."}
-B.forEach(b=>b.disabled=false)}
-$("pdf").onclick=()=>run("pdf");$("doc").onclick=()=>run("docx");
-$("date").value||($("date").value=new Date().toISOString().slice(0,10));
-build();
+function addLine(l={d:'',p:'',a:''}){
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td data-label="Item"><textarea class="d" rows="1"></textarea></td><td data-label="Price (MYR)"><input class="p"></td><td data-label="Amount (MYR)"><input class="a"></td><td class="noprint"><button class="x" title="Remove line">×</button></td>';
+  tr.querySelector('.d').value=l.d; tr.querySelector('.p').value=l.p; tr.querySelector('.a').value=l.a;
+  tr.querySelector('.x').onclick=()=>{tr.remove();changed()};
+  $('#lines').appendChild(tr);
+  grow(tr.querySelector('.d'));
+}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function syncDates(){
+  $$('.dt-out').forEach(o=>{
+    const i=document.querySelector('input[data-k="'+o.dataset.for+'"]');
+    o.textContent=i?fmtDate(i.value,o.dataset.wd==='1'):'';
+  });
+}
+function toISO(v){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const d=new Date(String(v).replace(/\(.*\)/,'').trim());
+  if(isNaN(d)) return '';
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(iso,wd){
+  if(!iso) return '';
+  const [y,m,d]=iso.split('-').map(Number);
+  return d+' '+MONTHS[m-1]+' '+y+(wd?' ('+DAYS[new Date(y,m-1,d).getDay()]+')':'');
+}
+function totals(){
+  syncDates();
+  const t=$$('#lines .a').reduce((s,i)=>s+num(i.value),0), dep=Math.round(t*50)/100;
+  $('#total').textContent=fmt(t);
+  $('#dep').textContent=fmt(dep);
+  $('#bal').textContent=fmt(t-dep);
+  $('#ref').textContent=$('[data-k=inv]').value;
+}
+function collect(){
+  const s={};
+  $$('[data-k]').forEach(el=>s[el.dataset.k]=el.type==='checkbox'?el.checked:el.value);
+  s.lines=$$('#lines tr').map(r=>({d:r.querySelector('.d').value,p:r.querySelector('.p').value,a:r.querySelector('.a').value}));
+  return s;
+}
+function render(s){
+  $$('[data-k]').forEach(el=>{
+    const v=s[el.dataset.k];
+    if(el.type==='checkbox') el.checked=!!v; else if(el.type==='date') el.value=toISO(v??''); else el.value=v??'';
+  });
+  $('#lines').innerHTML='';
+  (s.lines??DEFAULTS.lines).forEach(l=>addLine(l));
+  $$('textarea').forEach(grow);
+  totals();
+}
+function setMode(m){
+  mode=m;
+  $('#docTitle').textContent=TITLES[m];
+  $('#validLabel').textContent=m==='quotation'?'Invoice valid until:':'Payment due:';
+  $$('[data-only]').forEach(el=>{el.hidden=el.dataset.only!==m});
+}
+function openDoc(m){
+  $('#start').hidden=true; $('#bar').hidden=false; $('#sheet').hidden=false;
+  setMode(m);
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(KEY(m)))}catch(e){}
+  render(saved||DEFAULTS);
+  $('#st').textContent=saved?'Your last edits were restored':'Changes save automatically in this browser';
+  window.scrollTo(0,0);
+}
+function goStart(){
+  $('#start').hidden=false; $('#bar').hidden=true; $('#sheet').hidden=true;
+  window.scrollTo(0,0);
+}
+function changed(){
+  totals();
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    try{
+      localStorage.setItem(KEY(mode),JSON.stringify(collect()));
+      $('#st').textContent='Saved in this browser at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }catch(e){
+      $('#st').textContent='Auto-save is unavailable in this browser';
+    }
+  },300);
+}
+function fileBase(){
+  const s=collect();
+  return [mode==='invoice'?'Invoice':'Quotation',s.inv,s.cName].filter(Boolean).join('_').replace(/[\\/:*?"<>|\s]+/g,'_');
+}
+function download(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+function exportWord(){
+  const c=$('#sheet').cloneNode(true);
+  c.classList.add('Section1');
+  c.querySelectorAll('.noprint,[hidden]').forEach(n=>n.remove());
+  c.querySelectorAll('.dt-out').forEach(o=>o.style.display='block');
+  c.querySelectorAll('textarea').forEach(t=>{
+    const d=document.createElement('div');
+    d.innerHTML=esc(t.value).replace(/\n/g,'<br>');
+    t.replaceWith(d);
+  });
+  c.querySelectorAll('input[type=checkbox]').forEach(b=>b.replaceWith(b.checked?'☑ ':'☐ '));
+  c.querySelectorAll('input').forEach(i=>{
+    const s=document.createElement('span');
+    s.textContent=i.value;
+    i.replaceWith(s);
+  });
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('')
+    +'@page Section1{size:21cm 29.7cm;margin:1.6cm 1.8cm}div.Section1{page:Section1}';
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(TITLES[mode])+'</title><style>'+css+'</style></head><body>'+c.outerHTML+'</body></html>';
+  download(new Blob(['\ufeff',html],{type:'application/msword'}),fileBase()+'.doc');
+}
+function newDoc(){
+  if(!confirm('Clear this form? Client, event and payment details will be removed.')) return;
+  render({bizEmail:DEFAULTS.bizEmail,bizPhone:DEFAULTS.bizPhone,lines:DEFAULTS.lines});
+  changed();
+}
 
-function show(v){$("home").hidden=v!="home";$("qApp").hidden=v!="q";$("iApp").hidden=v!="i";window.scrollTo(0,0)}
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go)});
-const ON=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],TN=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sept","Oct","Nov","Dec"];
-const w999=n=>{let s="";if(n>=100){s+=ON[Math.floor(n/100)]+" Hundred";n%=100;if(n)s+=" and "}if(n>=20)s+=TN[Math.floor(n/10)]+(n%10?"-"+ON[n%10]:"");else if(n)s+=ON[n];return s};
-const wnum=n=>{if(!n)return"Zero";let s="";for(const[v,nm]of[[1e9,"Billion"],[1e6,"Million"],[1e3,"Thousand"]])if(n>=v){s+=w999(Math.floor(n/v))+" "+nm+" ";n%=v}if(n){if(s&&n<100)s+="and ";s+=w999(n)}return s.trim()};
-const amtWords=t=>{const r=Math.floor(t+1e-9),c=Math.round((t-r)*100);return"Ringgit Malaysia "+wnum(r)+(c?" and "+wnum(c)+" Sen":"")+" Only."};
-const f2=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-const fd2=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${d} ${MO[+m-1]} ${y}`};
-const CO2=[["Registration No.","202603055947 (TR0338190-K)"],["Address","Bandar Nusaputra, Puchong"],["Contact No.","014-3371331"],["Email","builder.tris@gmail.com"],["Instagram","@trisbuilders"]];
-let pay=[{date:"2026-08-04",method:"Online Transfer",amt:"26000"},{date:"2026-09-04",method:"Online Transfer",amt:"14140"},{date:"2026-09-26",method:"Online Transfer",amt:"2000"},{date:"2026-10-13",method:"Online Transfer",amt:"2000"}];
-function invData(){const ok=pay.filter(r=>!isNaN(pv(r.amt))),t=ok.reduce((s,r)=>s+pv(r.amt),0);
-return{no:$("ino").value,date:fdate($("idate").value),to:$("ito").value,addr:$("iaddr").value.split("\n").filter(x=>x.trim()),
-rows:pay.map(r=>({d:fd2(r.date),m:r.method,a:isNaN(pv(r.amt))?r.amt:f2(pv(r.amt))})),
-words:$("iwords").value.trim()||(ok.length?amtWords(t):""),desc:$("idesc").value,by:$("iby").value,role:$("irole").value}}
-function ipreview(){const I=invData();
-$("isheet").innerHTML=`<div class="hd"><img src="${LOGO}" alt=""><table><tr><td colspan="2">TRIS BUILDERS</td></tr>${CO2.map(r=>`<tr><td>${r[0]}</td><td>: ${esc(r[1])}</td></tr>`).join("")}</table></div>
-<table class="iv"><tr><td>Invoice No</td><td>${esc(I.no)}</td></tr><tr><td>Date</td><td>${esc(I.date)}</td></tr><tr><td>Addressed To</td><td>${esc(I.to)}${I.addr.map(l=>`<br>${esc(l)}`).join("")}</td></tr></table>
-<p class="ph">PAYMENT DETAILS</p>
-<table class="pt"><tr><th>Date</th><th>Payment Method</th><th>Amount (RM)</th></tr>${I.rows.map((r,k)=>`<tr class="${k%2?"":"al"}"><td>${esc(r.d)}</td><td>${esc(r.m)}</td><td>${esc(r.a)}</td></tr>`).join("")}</table>
-<p class="ph" style="margin-top:34px">AMOUNT IN WORDS</p><p><b class="hl">${esc(I.words)}</b></p><p><b>Description:</b> ${esc(I.desc)}</p>
-<table class="sg"><tr><td><b>Prepared by:</b></td><td><i>Thank you for your business!</i></td></tr><tr><td><i>${esc(I.by)}</i></td><td><i>Tris Builders – Strength, Safety, Satisfaction</i></td></tr><tr><td>${esc(I.role)}</td><td><i>Instagram: @trisbuilders</i></td></tr></table>`}
-function ibuild(){$("ipay").innerHTML=pay.map((r,k)=>`<div class="item" data-k="${k}"><div class="row"><div><label>Date</label><input data-f="date" type="date" value="${r.date}"></div><div><label>Amount (RM)</label><input data-f="amt" value="${esc(r.amt)}"></div></div><label>Payment method</label><input data-f="method" value="${esc(r.method)}">${pay.length>1?'<button type="button" data-del style="margin-top:8px">Remove</button>':""}</div>`).join("");ipreview()}
-function buildInv(){
-const{Document,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,BorderStyle,ShadingType,ImageRun}=window.docx;
-const I=invData(),nb={style:BorderStyle.NONE,size:0,color:"FFFFFF"},NO={top:nb,bottom:nb,left:nb,right:nb};
-const tr=(t,o={})=>new TextRun({text:t,...o}),pa=(t,r={},o={})=>new Paragraph({children:[tr(t,r)],spacing:{after:60},...o}),z={spacing:{after:0}};
-const c=(ch,w,o={})=>new TableCell({width:{size:w,type:WidthType.DXA},borders:NO,margins:{top:30,bottom:30,left:80,right:80},children:Array.isArray(ch)?ch:[pa(ch,{},z)],...o});
-const tb=(w,rows)=>new Table({width:{size:w.reduce((a,b)=>a+b,0),type:WidthType.DXA},columnWidths:w,rows});
-const u8=Uint8Array.from(atob(LOGO.split(",")[1]),x=>x.charCodeAt(0)),m={margins:{top:110,bottom:110,left:80,right:80}};
-const head=tb([2000,2600,5038],[new TableRow({children:[c([new Paragraph({children:[new ImageRun({data:u8,type:"jpg",transformation:{width:100,height:100}})]})],2000,{rowSpan:6}),c("TRIS BUILDERS",7638,{columnSpan:2})]}),...CO2.map(r=>new TableRow({children:[c(r[0],2600),c(": "+r[1],5038)]}))]);
-const info=tb([2200,7438],[["Invoice No",I.no],["Date",I.date],["Addressed To",[pa(I.to,{},z),...I.addr.map(l=>pa(l,{},z))]]].map(r=>new TableRow({children:[c([pa(r[0],{bold:true},z)],2200,m),c(r[1],7438,m)]})));
-const W=[3000,3600,3038],sh=f=>({shading:{type:ShadingType.CLEAR,fill:f,color:"auto"}});
-const pt=tb(W,[new TableRow({children:["Date","Payment Method","Amount (RM)"].map((h,k)=>c([pa(h,{bold:true,color:"FFFFFF"},z)],W[k],sh("5C1520")))}),
-...I.rows.map((r,i)=>new TableRow({children:[r.d,r.m,r.a].map((x,k)=>c([pa(x,{bold:true},z)],W[k]))}))]);
-const sg=tb([4800,4838],[[["Prepared by:",{bold:true}],["Thank you for your business!",{italics:true}]],[[I.by,{italics:true}],["Tris Builders – Strength, Safety, Satisfaction",{italics:true}]],[[I.role,{}],["Instagram: @trisbuilders",{italics:true}]]].map(r=>new TableRow({children:r.map((x,k)=>c([pa(x[0],x[1],z)],[4800,4838][k],m))})));
-return new Document({styles:{default:{document:{run:{font:"Calibri",size:22}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134}}},
-children:[head,pa("",{},{spacing:{after:200}}),info,pa("PAYMENT DETAILS",{bold:true},{spacing:{before:300,after:60}}),pt,pa("AMOUNT IN WORDS",{bold:true},{spacing:{before:400,after:40}}),pa(I.words,{bold:true,highlight:"yellow"}),new Paragraph({children:[tr("Description: ",{bold:true}),tr(I.desc)],spacing:{after:60}}),pa("",{},{spacing:{after:300}}),sg]}]})}
-function makeInvDocx(){return window.docx.Packer.toBlob(buildInv())}
+document.addEventListener('input',e=>{
+  if(e.target.tagName==='TEXTAREA') grow(e.target);
+  changed();
+});
+document.addEventListener('change',changed);
 
-$("ipay").addEventListener("input",e=>{pay[e.target.closest(".item").dataset.k][e.target.dataset.f]=e.target.value;ipreview()});
-$("ipay").addEventListener("click",e=>{if(e.target.dataset.del!==undefined){pay.splice(e.target.closest(".item").dataset.k,1);ibuild()}});
-$("iadd").onclick=()=>{pay.push({date:"",method:"Online Transfer",amt:""});ibuild()};
-["ino","idate","ito","iaddr","iwords","idesc","iby","irole"].forEach(id=>$(id).addEventListener("input",ipreview));
-$("ipdf").onclick=()=>run("pdf",1);$("idoc").onclick=()=>run("docx",1);
-ibuild();
-</script></body></html>
+document.addEventListener('focusout',e=>{
+  if(e.target.classList.contains('a')){
+    e.target.value=fmt(num(e.target.value));
+    changed();
+  }
+});
+</script>
+</body>
+</html>
