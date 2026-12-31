@@ -34,14 +34,22 @@ table{width:100%;border-collapse:collapse}
 .kv td{padding:4px 0;vertical-align:top}
 .kv td:first-child{width:34%;color:var(--wine)}
 .kv td+td{border-bottom:1px dotted #9C8C91}
+.kv td:first-child,.meta td:nth-child(1),.meta td:nth-child(4){text-align:left;padding-right:4px}
+.kv td:first-child{width:1%;white-space:nowrap}
+.meta td:nth-child(1){width:1%;white-space:nowrap}
+.meta td:nth-child(2){width:20%}
+.meta td:nth-child(3){width:3mm}
+.meta td:nth-child(4){width:1%;white-space:nowrap}
+.meta td:nth-child(5){width:auto}
 .keep{break-inside:avoid;page-break-inside:avoid}
+.sheet a{color:var(--wine);text-decoration:underline}
 .ack{break-inside:avoid;page-break-inside:avoid}
 .kv tr,.meta tr{break-inside:avoid;page-break-inside:avoid}
 .meta{margin:4px 0 0}
 .meta td{padding:4px 0;vertical-align:top}
 .meta td:nth-child(1){width:26%;color:var(--wine);white-space:nowrap}
 .meta td:nth-child(2){width:22%;border-bottom:1px dotted #9C8C91}
-.meta td:nth-child(3){width:3%}
+.meta td:nth-child(3){width:3mm}
 .meta td:nth-child(4){width:19%;color:var(--wine);white-space:nowrap}
 .meta td:nth-child(5){width:30%;border-bottom:1px dotted #9C8C91}
 input,textarea{font:inherit;color:inherit;border:0;background:transparent;width:100%;padding:1px 3px;outline:none;display:block}
@@ -57,7 +65,7 @@ textarea{resize:none;overflow:hidden}
 .items tfoot .tot td{font-weight:bold;color:var(--wine)}
 .items .xc{width:10mm}
 .x{background:none;border:0;color:var(--wine);font-size:14px;cursor:pointer}
-.tc{font-size:8.6pt;line-height:1.4}
+.tc{font-size:8.6pt;line-height:1.4;text-align:justify}
 .tc h3{font-size:8.8pt;color:var(--wine);margin:10px 0 2px}
 .tc ul{margin:0;padding-left:16px}
 .tc li{margin:1px 0}
@@ -82,13 +90,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .bar button{flex:1 1 auto;min-height:40px}
   input,textarea{font-size:16px;padding:6px 4px}
   .kv td{padding:6px 0}
-  .kv td:first-child{width:38%}
+  .kv td:first-child{width:38%;white-space:normal}
   .meta,.meta tbody,.meta tr{display:block;width:100%}
   .meta tr{margin-bottom:6px}
   .meta td{display:block;padding:6px 0}
   .meta td:nth-child(1),.meta td:nth-child(2),.meta td:nth-child(4),.meta td:nth-child(5){width:100%}
   .meta td:nth-child(3){display:none}
   .meta td:nth-child(1),.meta td:nth-child(4){white-space:normal;padding-top:10px}
+  .meta td:nth-child(1),.meta td:nth-child(4){text-align:left;padding-right:0}
   .meta td:nth-child(2),.meta td:nth-child(5){border-bottom:1px dotted #9C8C91}
   .items thead{display:none}
   .items,.items tbody,.items tfoot{display:block;width:100%}
@@ -108,6 +117,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .sig td{height:12mm}
   .end{font-size:11pt}
   .x{font-size:20px;padding:4px 8px}
+}
+/* invoice details, client and event share one label width */
+@media print, screen and (min-width:641px){
+  .meta,.kv.top{table-layout:fixed}
+  .meta td:nth-child(1),.kv.top td:first-child{width:8.3em;padding-right:4px}
+  .meta td:nth-child(5){width:auto}
 }
 </style>
 </head>
@@ -143,13 +158,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </table>
 
 <h2>Client</h2>
-<table class="kv">
+<table class="kv top">
 <tr><td>Client name:</td><td><input data-k="cName"></td></tr>
 <tr><td>Contact number:</td><td><input data-k="cPhone"></td></tr>
 </table>
 
 <h2>Event</h2>
-<table class="kv">
+<table class="kv top">
 <tr><td>Event / Occasion:</td><td><input data-k="event"></td></tr>
 <tr><td>Event date(s):</td><td class="dtc"><span class="dt-out" data-for="eventDate" data-wd="1"></span><input type="date" class="dt noprint" data-k="eventDate"></td></tr>
 <tr><td>Event venue(s):</td><td><textarea data-k="venue" rows="2"></textarea></td></tr>
@@ -173,7 +188,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div data-only="invoice">
 <h2>How to pay</h2>
 <ol>
-<li>Review the invoice and the accompanying terms &amp; conditions.</li>
+<li>Review the invoice and the accompanying <a href="https://drive.google.com/file/d/1X19WX4VDgeiHHj20sBM1__KmD6siuhBq/view?usp=sharing" target="_blank" rel="noopener">terms &amp; conditions</a>.</li>
 <li>Make the required payment and share your payment receipt with us.</li>
 </ol>
 <p>Your booking is confirmed once we’ve received the payment, subject to availability.</p>
@@ -193,112 +208,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div data-only="quotation">
 <h2>To make it official</h2>
 <ol>
-<li>Review the invoice, booking details and accompanying terms &amp; conditions.</li>
+<li>Review the invoice, booking details and accompanying <a href="https://drive.google.com/file/d/1X19WX4VDgeiHHj20sBM1__KmD6siuhBq/view?usp=sharing" target="_blank" rel="noopener">terms &amp; conditions</a>.</li>
 <li>Complete and sign the client acknowledgement section at the end of this document and return a signed copy to us.</li>
 <li>Make the required booking payment and share your payment receipt with us.</li>
 </ol>
 <p>Your booking will be officially confirmed once we’ve received your signed agreement and the required payment, subject to availability.</p>
 </div>
 
-<h2>Terms and conditions</h2>
-<div class="tc">
-
-<h3>Bookings &amp; payments</h3>
-<ul>
-<li>A 50% booking deposit is required to secure your date.</li>
-<li>Your booking is officially confirmed once we’ve received your deposit and written acceptance of your quotation and booking terms.</li>
-<li>The remaining balance is due seven calendar days before your event. Should payment not be received by the stipulated deadline, Reelin’ Diaries reserves the right to cancel the booking and retain the booking deposit in accordance with our cancellation policy.</li>
-<li>For bookings made within seven days of the event, full payment is required upon confirmation.</li>
-<li>All payments must be made to the account and in the currency stated in your quotation.</li>
-</ul>
-
-<h3>Travel &amp; coverage locations</h3>
-<ul>
-<li>Malaysia: We’re based in the Klang Valley and are happy to travel beyond for your special occasion! Bookings outside the Klang Valley are subject to additional travel fee and, where necessary, accommodation fees.</li>
-<li>Singapore: Islandwide travel is included in all standard packages. Additional charges may apply for offshore locations, special-access venues or late-night transportation.</li>
-<li>Any applicable parking, tolls, venue admission, accommodation or other travel-related expenses will be communicated upfront before your booking is confirmed.</li>
-<li>Please let us know in advance if your event involves multiple venues, location transfers or any venue-specific filming restrictions.</li>
-<li>Cross-border and destination bookings are subject to availability and applicable travel and operating requirements.</li>
-</ul>
-
-<h3>Coverage hours</h3>
-<ul>
-<li>Coverage begins and ends at the times agreed upon in your booking confirmation.</li>
-<li>Booked coverage hours are consecutive unless agreed otherwise.</li>
-<li>Event delays do not automatically extend your coverage.</li>
-<li>If you’d like us to stay longer, additional hours are subject to availability and our agreed overtime rate.</li>
-<li>Travel between venues during your booked coverage period is included within your allocated hours unless otherwise agreed.</li>
-</ul>
-
-<h3>Cancellations &amp; rescheduling</h3>
-<ul>
-<li>Cancellations made 30 calendar days or more before your event: Your booking deposit will be refunded in full.</li>
-<li>Cancellations made less than 30 calendar days before your event: Your booking deposit will be non-refundable.</li>
-<li>All cancellation and rescheduling requests must be communicated in writing via WhatsApp or email.</li>
-<li>Rescheduling requests are subject to our availability. Where possible, your booking deposit may be transferred to one alternative date within six months of your original event date, subject to mutual agreement.</li>
-<li>If we are unavailable on your proposed new date, the cancellation policy above will apply.</li>
-<li>Changes to your event date, location, coverage duration or requirements may be subject to revised pricing and additional charges.</li>
-</ul>
-
-<h3>Content delivery</h3>
-<ul>
-<li>Your content will be delivered digitally within the timeframe stated in your confirmed package.</li>
-<li>Raw content includes all usable photos and videos captured during your coverage. Accidental, duplicate or technically unusable footage may be excluded.</li>
-<li>Your private download link will remain available for 30 calendar days. Please download and safely back up your memories within this period.</li>
-<li>Should unforeseen technical issues or circumstances affect your delivery timeline, we’ll keep you informed.</li>
-</ul>
-
-<h3>Edits &amp; revisions</h3>
-<ul>
-<li>Each edited reel includes one round of minor revisions unless otherwise stated. Please share your consolidated feedback within seven calendar days of receiving your edits. If no feedback or edit request is received within this period, the delivered content will be deemed as final. No further complimentary revisions will be accommodated.</li>
-<li>Additional revisions, major re-edits or changes to previously agreed creative directions may incur additional charges.</li>
-<li>Music selection is subject to licensing, availability and platform restrictions.</li>
-</ul>
-
-<h3>On the day</h3>
-<ul>
-<li>Please share your event itinerary, venue details and must-capture moments before the event.</li>
-<li>Kindly inform your photographers, videographers and other relevant vendors of our presence to ensure smooth collaboration.</li>
-<li>Clients are responsible for obtaining necessary filming permissions and informing us of any venue, cultural or religious restrictions beforehand.</li>
-<li>Reelin’ Diaries cannot be held responsible for compromised content quality or missed moments due to circumstances beyond our reasonable control, including poor lighting, adverse weather, venue restrictions, obstructed views or event delays.</li>
-<li>While we’ll do our best to fulfil your content wishlist, specific shots or moments cannot be guaranteed.</li>
-<li>Kindly inform your guests that we do not take photos or videos using their personal phones or cameras, as our priority is your agreed content coverage.</li>
-</ul>
-
-<h3>Our scope of service</h3>
-<p>Reelin’ Diaries specialises in candid, mobile-first and social-media-ready content creation, with all content primarily captured using iPhone. Our services complement traditional photography and videography. Full-length cinematic films, continuous ceremony recordings, professional audio recording and livestreaming are not included unless specifically agreed upon.</p>
-
-<h3>Content usage &amp; privacy</h3>
-<ul>
-<li>You’re welcome to download, save and share your delivered content for personal, non-commercial use.</li>
-<li>Reelin’ Diaries retains copyright in the original content unless otherwise agreed in writing.</li>
-<li>Commercial usage, paid advertising and third-party licensing must be agreed upon separately.</li>
-<li>As a growing creative business, we rely on showcasing our work to build our portfolio and reach future clients. With your consent, Reelin’ Diaries may use selected photos, video clips and edited reels across our social media platforms, website, portfolio and materials.</li>
-<li>Rest assured, we will be selective and respectful about what we share. We will not publish your entire collection or intentionally showcase sensitive, intimate or private moments.</li>
-<li>If there are specific moments or individuals you would prefer us not to feature, please let us know beforehand.</li>
-<li>If you prefer complete privacy, with no content from your event used across any of our platforms or promotional materials, a full privacy buyout option is available at an additional fee. Full privacy requests must be communicated before booking confirmation, and the applicable fee will be reflected in your quotation.</li>
-<li>Please inform us beforehand if there are any guests, children, sensitive moments or areas you would prefer us not to capture.</li>
-<li>Clients are responsible for informing attendees of filming arrangements where appropriate and obtaining necessary permissions.</li>
-<li>We’ll take reasonable steps to respect your privacy preferences and handle your content securely.</li>
-</ul>
-
-<h3>Unforeseen circumstances</h3>
-<ul>
-<li>Should illness, emergencies or unforeseen circumstances prevent your assigned creator from attending, we’ll make reasonable efforts to arrange a suitable replacement, subject to your agreement.</li>
-<li>If a suitable replacement cannot be provided, payments relating to undelivered services will be refunded.</li>
-<li>If your event cannot proceed due to circumstances beyond either party’s reasonable control, we’ll work together to discuss appropriate rescheduling, refund or alternative arrangements.</li>
-</ul>
-
-<h3>Safety &amp; respect</h3>
-<p>reelin’ diaries reserves the right to suspend or discontinue coverage in its absolute discretion (with prior notice) or in circumstances involving harassment, abuse, unsafe conditions or unlawful activities.</p>
-
-</div>
 
 <div class="ack">
 <h2 style="margin-top:0">Client acknowledgement and acceptance</h2>
-<p>By signing below, I confirm that I have reviewed, understood and accepted the booking details, selected package, agreed deliverables, fees, payment arrangements and all accompanying reelin’ diaries terms &amp; conditions outlined in this document.</p>
+<p>By signing below, I confirm that I have reviewed, understood and accepted the booking details, selected package, agreed deliverables, fees, payment arrangements and all accompanying reelin’ diaries <a href="https://drive.google.com/file/d/1X19WX4VDgeiHHj20sBM1__KmD6siuhBq/view?usp=sharing" target="_blank" rel="noopener">terms &amp; conditions</a>.</p>
 <p>I acknowledge that my booking will only be officially confirmed upon receipt of this signed agreement and the required 50% booking payment.</p>
-<p><label><input type="checkbox" data-k="ack"> I have read, understood and agreed to the above.</label></p>
+<p>I have read, understood and agreed to the above.</p>
 <table class="kv sig">
 <tr><td>Full name:</td><td><input data-k="sigName"></td></tr>
 <tr><td>Signature:</td><td></td></tr>
