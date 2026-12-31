@@ -34,6 +34,9 @@ table{width:100%;border-collapse:collapse}
 .kv td{padding:4px 0;vertical-align:top}
 .kv td:first-child{width:34%;color:var(--wine)}
 .kv td+td{border-bottom:1px dotted #9C8C91}
+.keep{break-inside:avoid;page-break-inside:avoid}
+.ack{break-inside:avoid;page-break-inside:avoid}
+.kv tr,.meta tr{break-inside:avoid;page-break-inside:avoid}
 .meta{margin:4px 0 0}
 .meta td{padding:4px 0;vertical-align:top}
 .meta td:nth-child(1){width:26%;color:var(--wine);white-space:nowrap}
@@ -143,8 +146,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <table class="kv">
 <tr><td>Client name:</td><td><input data-k="cName"></td></tr>
 <tr><td>Contact number:</td><td><input data-k="cPhone"></td></tr>
-<tr><td>Email address:</td><td><input data-k="cEmail"></td></tr>
-<tr><td>Billing address:</td><td><textarea data-k="cAddr" rows="2"></textarea></td></tr>
 </table>
 
 <h2>Event</h2>
@@ -169,6 +170,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </table>
 <p class="noprint"><button onclick="addLine();changed()">+ Add line item</button></p>
 
+<div data-only="invoice">
+<h2>How to pay</h2>
+<ol>
+<li>Review the invoice and the accompanying terms &amp; conditions.</li>
+<li>Make the required payment and share your payment receipt with us.</li>
+</ol>
+<p>Your booking is confirmed once we’ve received the payment, subject to availability.</p>
+</div>
+<div class="keep">
 <h2>Payment details</h2>
 <p>Kindly make your payment to the following account:</p>
 <table class="kv">
@@ -176,9 +186,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <tr><td>Bank name:</td><td><input data-k="bank"></td></tr>
 <tr><td>Account number:</td><td><input data-k="accNo"></td></tr>
 <tr><td>Payment method:</td><td><input data-k="payMethod"></td></tr>
-<tr><td>Payment reference:</td><td><span id="ref"></span></td></tr>
 </table>
 <p>Please share your payment receipt with us via WhatsApp or email once payment has been made.</p>
+</div>
 
 <div data-only="quotation">
 <h2>To make it official</h2>
@@ -188,14 +198,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <li>Make the required booking payment and share your payment receipt with us.</li>
 </ol>
 <p>Your booking will be officially confirmed once we’ve received your signed agreement and the required payment, subject to availability.</p>
-</div>
-<div data-only="invoice">
-<h2>How to pay</h2>
-<ol>
-<li>Review the invoice and the accompanying terms &amp; conditions.</li>
-<li>Make the required payment and share your payment receipt with us.</li>
-</ol>
-<p>Your booking is confirmed once we’ve received the payment, subject to availability.</p>
 </div>
 
 <h2>Terms and conditions</h2>
@@ -363,7 +365,7 @@ function totals(){
   $('#total').textContent=fmt(t);
   $('#dep').textContent=fmt(dep);
   $('#bal').textContent=fmt(t-dep);
-  $('#ref').textContent=$('[data-k=inv]').value;
+  
 }
 function collect(){
   const s={};
